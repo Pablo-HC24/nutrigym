@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi perfil · NutriGym</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca"><span class="logo">N</span>NutriGym</div>
+    <nav>
+      <a href="perfil.html" class="activo">Mi perfil</a>
+      <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+    </nav>
+  </header>
+
+  <main class="pagina">
+    <section class="tarjeta">
+      <h1>Mi perfil</h1>
+      <p class="subtitulo">Con estos datos calculamos tus metas diarias.</p>
+
+      <div id="aviso" class="aviso" role="alert"></div>
+
+      <form id="formulario" novalidate>
+        <div class="fila">
+          <div class="campo" data-campo="edad">
+            <label for="edad">Edad</label>
+            <div class="con-unidad">
+              <input id="edad" name="edad" type="number" inputmode="numeric" min="16" max="80" step="1" required>
+              <span>años</span>
+            </div>
+            <div class="ayuda">Entre 16 y 80 años</div>
+            <div class="error-campo"></div>
+          </div>
+          <div class="campo" data-campo="sexo">
+            <span class="etiqueta">Sexo biológico</span>
+            <div class="segmentado">
+              <label><input type="radio" name="sexo" value="M"><span>Masculino</span></label>
+              <label><input type="radio" name="sexo" value="F"><span>Femenino</span></label>
+            </div>
+            <div class="error-campo"></div>
+          </div>
+        </div>
+
+        <div class="fila">
+          <div class="campo" data-campo="peso_kg">
+            <label for="peso_kg">Peso</label>
+            <div class="con-unidad">
+              <input id="peso_kg" name="peso_kg" type="number" inputmode="decimal" min="30" max="250" step="0.1" required>
+              <span>kg</span>
+            </div>
+            <div class="ayuda">Entre 30 y 250 kg</div>
+            <div class="error-campo"></div>
+          </div>
+          <div class="campo" data-campo="estatura_cm">
+            <label for="estatura_cm">Estatura</label>
+            <div class="con-unidad">
+              <input id="estatura_cm" name="estatura_cm" type="number" inputmode="decimal" min="120" max="230" step="0.1" required>
+              <span>cm</span>
+            </div>
+            <div class="ayuda">Entre 120 y 230 cm</div>
+            <div class="error-campo"></div>
+          </div>
+        </div>
+
+        <div class="campo" data-campo="nivel_actividad">
+          <label for="nivel_actividad">Nivel de actividad</label>
+          <select id="nivel_actividad" name="nivel_actividad" required>
+            <option value="">Selecciona…</option>
+            <option value="sedentario">Sedentario: poco o ningún ejercicio</option>
+            <option value="ligero">Ligero: ejercicio de 1 a 3 días por semana</option>
+            <option value="moderado">Moderado: ejercicio de 3 a 5 días por semana</option>
+            <option value="intenso">Intenso: ejercicio de 6 a 7 días por semana</option>
+            <option value="muy_intenso">Muy intenso: entrenamiento diario exigente</option>
+          </select>
+          <div class="error-campo"></div>
+        </div>
+
+        <div class="campo" data-campo="objetivo">
+          <span class="etiqueta">Objetivo</span>
+          <div class="segmentado">
+            <label><input type="radio" name="objetivo" value="perder_grasa"><span>Perder grasa</span></label>
+            <label><input type="radio" name="objetivo" value="mantener"><span>Mantener</span></label>
+            <label><input type="radio" name="objetivo" value="ganar_musculo"><span>Ganar músculo</span></label>
+          </div>
+          <div class="error-campo"></div>
+        </div>
+
+        <button class="boton" type="submit" id="enviar">Guardar y calcular</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    const formulario = document.getElementById("formulario");
+    const aviso = document.getElementById("aviso");
+    const boton = document.getElementById("enviar");
+
+    // Convierte un texto a número; si está vacío manda null para que la API lo marque.
+    const numero = (texto) => (texto.trim() === "" ? null : Number(texto));
+    const elegido = (nombre) => formulario.querySelector(`input[name="${nombre}"]:checked`)?.value ?? null;
+
+    async function cargarPerfil() {
+      const resultado = await pedirApi("GET", "/api/perfil");
+      if (manejarSesionVencida(resultado)) return;
+      if (resultado.estado === 404) {
+        mostrarAviso(aviso, "info", "Completa tu perfil para calcular tus metas.");
+        return;
+      }
+      if (!resultado.ok) {
+        mostrarAviso(aviso, "error", resultado.datos.mensaje);
+        return;
+      }
+      // HU02 CA3: el perfil existente se precarga para poder actualizarlo.
+      const perfil = resultado.datos.perfil;
+      formulario.edad.value = perfil.edad;
+      formulario.peso_kg.value = perfil.peso_kg;
+      formulario.estatura_cm.value = perfil.estatura_cm;
+      formulario.nivel_actividad.value = perfil.nivel_actividad;
+      formulario.querySelector(`input[name="sexo"][value="${perfil.sexo}"]`).checked = true;
+      formulario.querySelector(`input[name="objetivo"][value="${perfil.objetivo}"]`).checked = true;
+    }
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      ocultarAviso(aviso);
+      limpiarErroresCampos(formulario);
+      boton.disabled = true;
+
+      const resultado = await pedirApi("PUT", "/api/perfil", {
+        edad: numero(formulario.edad.value),
+        sexo: elegido("sexo"),
+        peso_kg: numero(formulario.peso_kg.value),
+        estatura_cm: numero(formulario.estatura_cm.value),
+        nivel_actividad: formulario.nivel_actividad.value || null,
+        objetivo: elegido("objetivo"),
+      });
+      boton.disabled = false;
+      if (manejarSesionVencida(resultado)) return;
+
+      if (!resultado.ok) {
+        // HU02 CA2: se señalan los campos a corregir y no se guarda nada.
+        mostrarAviso(aviso, "error", resultado.datos.mensaje);
+        marcarErroresCampos(formulario, resultado.datos.campos);
+        return;
+      }
+      location.href = "metas.html?guardado=1";
+    });
+
+    if (exigirSesion()) cargarPerfil();
+  </script>
+</body>
+</html>

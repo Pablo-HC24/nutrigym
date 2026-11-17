@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear cuenta · NutriGym</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <main class="centro">
+    <section class="tarjeta">
+      <div class="marca" style="margin-bottom:18px"><span class="logo">N</span>NutriGym</div>
+      <h1>Crea tu cuenta</h1>
+      <p class="subtitulo">Usa tu correo institucional para registrarte.</p>
+
+      <div id="aviso" class="aviso" role="alert"></div>
+
+      <form id="formulario" novalidate>
+        <div class="campo" data-campo="correo">
+          <label for="correo">Correo institucional</label>
+          <input id="correo" name="correo" type="email" autocomplete="username"
+                 placeholder="20241234@aloe.ulima.edu.pe" required>
+          <div class="error-campo"></div>
+        </div>
+        <div class="campo" data-campo="contrasena">
+          <label for="contrasena">Contraseña</label>
+          <input id="contrasena" name="contrasena" type="password" autocomplete="new-password" required>
+          <div class="ayuda">Mínimo 8 caracteres.</div>
+          <div class="error-campo"></div>
+        </div>
+        <div class="campo" data-campo="confirmacion">
+          <label for="confirmacion">Confirmar contraseña</label>
+          <input id="confirmacion" name="confirmacion" type="password" autocomplete="new-password" required>
+          <div class="error-campo"></div>
+        </div>
+        <button class="boton" type="submit" id="enviar">Crear cuenta</button>
+      </form>
+
+      <p class="enlace-pie">¿Ya tienes cuenta? <a href="index.html">Inicia sesión</a></p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    const formulario = document.getElementById("formulario");
+    const aviso = document.getElementById("aviso");
+    const boton = document.getElementById("enviar");
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      ocultarAviso(aviso);
+      limpiarErroresCampos(formulario);
+      boton.disabled = true;
+
+      const resultado = await pedirApi("POST", "/api/auth/registro", {
+        correo: formulario.correo.value,
+        contrasena: formulario.contrasena.value,
+        confirmacion: formulario.confirmacion.value,
+      });
+      boton.disabled = false;
+
+      if (!resultado.ok) {
+        mostrarAviso(aviso, "error", resultado.datos.mensaje);
+        marcarErroresCampos(formulario, resultado.datos.campos);
+        return;
+      }
+      const correo = encodeURIComponent(resultado.datos.usuario.correo);
+      location.href = `index.html?creada=1&correo=${correo}`;
+    });
+  </script>
+</body>
+</html>

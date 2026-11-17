@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis metas · NutriGym</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca"><span class="logo">N</span>NutriGym</div>
+    <nav>
+      <a href="perfil.html">Mi perfil</a>
+      <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+    </nav>
+  </header>
+
+  <main class="pagina">
+    <section class="tarjeta">
+      <div id="aviso" class="aviso" role="status"></div>
+      <div id="contenido" class="cargando">Cargando tus metas…</div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    const aviso = document.getElementById("aviso");
+    const contenido = document.getElementById("contenido");
+
+    const OBJETIVOS = {
+      perder_grasa: "perder grasa (TDEE × 0,80)",
+      mantener: "mantener (TDEE × 1,00)",
+      ganar_musculo: "ganar músculo (TDEE × 1,10)",
+    };
+    // 2822 → "2 822", como en los mockups.
+    const miles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+    function tarjetaMacro(clase, nombre, gramos, kcalPorGramo, caloriasTotales) {
+      const porcentaje = Math.round((gramos * kcalPorGramo * 100) / caloriasTotales);
+      return `
+        <div class="dato macro ${clase}">
+          <small>${nombre}</small>
+          <strong>${miles(gramos)} g</strong>
+          <div class="barra"><div style="width:${porcentaje}%"></div></div>
+          <small>${porcentaje} % de las calorías</small>
+        </div>`;
+    }
+
+    async function cargarMetas() {
+      const resultado = await pedirApi("GET", "/api/perfil");
+      if (manejarSesionVencida(resultado)) return;
+      if (resultado.estado === 404) {
+        location.replace("perfil.html");
+        return;
+      }
+      if (!resultado.ok) {
+        contenido.className = "";
+        contenido.textContent = "";
+        mostrarAviso(aviso, "error", resultado.datos.mensaje);
+        return;
+      }
+      if (new URLSearchParams(location.search).has("guardado")) {
+        mostrarAviso(aviso, "info", "Perfil guardado. Tus metas se actualizaron.");
+      }
+
+      const { perfil, metas } = resultado.datos;
+      contenido.className = "";
+      contenido.innerHTML = `
+        <h1>Tus metas diarias</h1>
+        <p class="subtitulo">Objetivo: ${OBJETIVOS[perfil.objetivo]}</p>
+        <div class="dos-columnas">
+          <div class="dato"><small>Tasa metabólica basal (BMR)</small><strong>${miles(metas.bmr_kcal)} kcal</strong></div>
+          <div class="dato"><small>Gasto energético total (TDEE)</small><strong>${miles(metas.tdee_kcal)} kcal</strong></div>
+        </div>
+        <div class="dato principal"><small>Meta calórica diaria</small><strong>${miles(metas.calorias_kcal)} kcal</strong></div>
+        <div class="tres-columnas">
+          ${tarjetaMacro("proteina", "Proteína", metas.proteina_g, 4, metas.calorias_kcal)}
+          ${tarjetaMacro("carbohidratos", "Carbohidratos", metas.carbohidratos_g, 4, metas.calorias_kcal)}
+          ${tarjetaMacro("grasas", "Grasas", metas.grasas_g, 9, metas.calorias_kcal)}
+        </div>
+        <a class="boton secundario" style="display:block;text-align:center;text-decoration:none" href="perfil.html">Editar perfil</a>`;
+    }
+
+    if (exigirSesion()) cargarMetas();
+  </script>
+</body>
+</html>

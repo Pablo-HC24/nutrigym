@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · NutriGym</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <main class="centro">
+    <section class="tarjeta">
+      <div class="marca" style="margin-bottom:18px"><span class="logo">N</span>NutriGym</div>
+      <h1>Inicia sesión</h1>
+      <p class="subtitulo">Entra con tu correo institucional.</p>
+
+      <div id="aviso" class="aviso" role="alert"></div>
+
+      <form id="formulario" novalidate>
+        <div class="campo" data-campo="correo">
+          <label for="correo">Correo institucional</label>
+          <input id="correo" name="correo" type="email" autocomplete="username"
+                 placeholder="20241234@aloe.ulima.edu.pe" required>
+          <div class="error-campo"></div>
+        </div>
+        <div class="campo" data-campo="contrasena">
+          <label for="contrasena">Contraseña</label>
+          <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+          <div class="error-campo"></div>
+        </div>
+        <button class="boton" type="submit" id="enviar">Iniciar sesión</button>
+      </form>
+
+      <p class="enlace-pie">¿No tienes cuenta?<br><a href="registro.html">Crea tu cuenta</a></p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    const formulario = document.getElementById("formulario");
+    const aviso = document.getElementById("aviso");
+    const boton = document.getElementById("enviar");
+    const parametros = new URLSearchParams(location.search);
+
+    if (parametros.get("correo")) formulario.correo.value = parametros.get("correo");
+    if (parametros.has("creada")) mostrarAviso(aviso, "exito", "Cuenta creada. Ya puedes iniciar sesión.");
+    if (parametros.has("salio")) mostrarAviso(aviso, "info", "Cerraste sesión.");
+    if (parametros.has("vencida")) mostrarAviso(aviso, "info", "Tu sesión se cerró. Vuelve a iniciar sesión.");
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      ocultarAviso(aviso);
+      limpiarErroresCampos(formulario);
+      boton.disabled = true;
+
+      const resultado = await pedirApi("POST", "/api/auth/login", {
+        correo: formulario.correo.value,
+        contrasena: formulario.contrasena.value,
+      });
+      boton.disabled = false;
+
+      if (!resultado.ok) {
+        mostrarAviso(aviso, "error", resultado.datos.mensaje);
+        marcarErroresCampos(formulario, resultado.datos.campos);
+        formulario.contrasena.value = "";
+        return;
+      }
+      Sesion.guardar(resultado.datos.token);
+      // Si ya configuró su perfil va directo a sus metas.
+      location.href = resultado.datos.tiene_perfil ? "metas.html" : "perfil.html";
+    });
+  </script>
+</body>
+</html>

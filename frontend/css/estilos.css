@@ -1,0 +1,135 @@
+/* NutriGym - estilos del Sprint 01 (basados en los mockups de Figma) */
+:root {
+  --naranja: #f26a1b;
+  --naranja-oscuro: #d9570c;
+  --naranja-suave: #fff1e8;
+  --texto: #1f2328;
+  --texto-suave: #6b7078;
+  --borde: #d9dce1;
+  --fondo: #f4f5f7;
+  --tarjeta: #ffffff;
+  --error: #c62828;
+  --error-suave: #fdecea;
+  --exito: #1e7d3a;
+  --exito-suave: #e8f5ec;
+  --cabecera: #2b2d31;
+  --proteina: #f26a1b;
+  --carbohidratos: #2b2d31;
+  --grasas: #e2a400;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  font-size: 15px;
+}
+
+/* ---------- cabecera ---------- */
+.cabecera {
+  background: var(--cabecera);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+}
+.marca { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; }
+.logo {
+  background: var(--naranja); color: #fff; width: 26px; height: 26px; border-radius: 6px;
+  display: grid; place-items: center; font-weight: 700;
+}
+.cabecera nav { display: flex; gap: 18px; align-items: center; }
+.cabecera a, .cabecera button {
+  color: #fff; text-decoration: none; background: none; border: 0; font: inherit;
+  font-size: 14px; cursor: pointer; padding: 0;
+}
+.cabecera a.activo { font-weight: 600; }
+
+/* ---------- contenedores ---------- */
+.centro { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.pagina { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+.tarjeta {
+  background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px;
+  padding: 28px; width: 100%; max-width: 400px;
+}
+.pagina .tarjeta { max-width: none; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+.subtitulo { color: var(--texto-suave); margin: 0 0 20px; font-size: 14px; }
+
+/* ---------- formularios ---------- */
+.campo { margin-bottom: 16px; }
+.campo label, .etiqueta { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.campo input, .campo select {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px;
+  font: inherit; background: #fff;
+}
+.campo input:focus, .campo select:focus { outline: 2px solid var(--naranja); border-color: var(--naranja); }
+.con-unidad { position: relative; }
+.con-unidad span {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--texto-suave); font-size: 13px; pointer-events: none;
+}
+.ayuda { color: var(--texto-suave); font-size: 12px; margin-top: 4px; }
+.campo.invalido input, .campo.invalido select { border-color: var(--error); }
+.campo .error-campo { color: var(--error); font-size: 12px; margin-top: 4px; display: none; }
+.campo.invalido .error-campo { display: block; }
+.campo.invalido .ayuda { display: none; }
+
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 520px) { .fila { grid-template-columns: 1fr; } }
+
+/* botones segmentados (sexo, objetivo) */
+.segmentado { display: flex; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; }
+.segmentado label { flex: 1; margin: 0; }
+.segmentado input { position: absolute; opacity: 0; pointer-events: none; }
+.segmentado span {
+  display: block; text-align: center; padding: 10px 6px; cursor: pointer; font-weight: 500;
+  font-size: 14px; background: #fff;
+}
+.segmentado label + label span { border-left: 1px solid var(--borde); }
+.segmentado input:checked + span { background: var(--naranja); color: #fff; }
+.segmentado input:focus-visible + span { outline: 2px solid var(--naranja-oscuro); outline-offset: -2px; }
+.campo.invalido .segmentado { border-color: var(--error); }
+
+.boton {
+  width: 100%; padding: 12px; border: 0; border-radius: 8px; background: var(--naranja);
+  color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+.boton:hover { background: var(--naranja-oscuro); }
+.boton:disabled { opacity: .6; cursor: wait; }
+.boton.secundario { background: #fff; color: var(--naranja); border: 1px solid var(--naranja); }
+.boton.secundario:hover { background: var(--naranja-suave); }
+
+.enlace-pie { text-align: center; margin-top: 18px; font-size: 14px; color: var(--texto-suave); }
+.enlace-pie a { color: var(--naranja); font-weight: 600; text-decoration: none; }
+
+/* ---------- avisos ---------- */
+.aviso { border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; font-size: 14px; display: none; }
+.aviso.visible { display: block; }
+.aviso.error { background: var(--error-suave); color: var(--error); border: 1px solid #f5c2c0; }
+.aviso.exito { background: var(--exito-suave); color: var(--exito); border: 1px solid #b9dfc5; }
+.aviso.info { background: var(--naranja-suave); color: var(--naranja-oscuro); border: 1px solid #fbd3bb; }
+.aviso strong { display: block; }
+
+/* ---------- metas ---------- */
+.dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.tres-columnas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 18px; }
+@media (max-width: 520px) { .tres-columnas { grid-template-columns: 1fr; } }
+.dato { border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; background: #fff; }
+.dato small { display: block; color: var(--texto-suave); font-size: 12px; }
+.dato strong { font-size: 20px; }
+.dato.principal { background: var(--naranja); border-color: var(--naranja); color: #fff; }
+.dato.principal small { color: #ffe3d2; }
+.dato.principal strong { font-size: 30px; }
+.barra { height: 6px; border-radius: 3px; background: #eceef1; margin: 8px 0 4px; overflow: hidden; }
+.barra div { height: 100%; }
+.macro.proteina strong { color: var(--proteina); }
+.macro.proteina .barra div { background: var(--proteina); }
+.macro.carbohidratos .barra div { background: var(--carbohidratos); }
+.macro.grasas strong { color: var(--grasas); }
+.macro.grasas .barra div { background: var(--grasas); }
+.cargando { color: var(--texto-suave); text-align: center; padding: 40px 0; }
