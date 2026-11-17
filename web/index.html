@@ -65,7 +65,6 @@
         return;
       }
       Sesion.guardar(resultado.datos.token);
-      // Si ya configuró su perfil va directo a sus metas.
       location.href = resultado.datos.tiene_perfil ? "metas.html" : "perfil.html";
     });
   </script>

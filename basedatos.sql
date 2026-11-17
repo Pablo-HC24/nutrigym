@@ -1,8 +1,3 @@
--- NutriGym - Sprint 01 (HU01 y HU02)
--- Motor: MySQL / MariaDB (XAMPP). Tablas InnoDB para tener llaves foraneas.
--- Los rangos de HU02 se validan en la API y tambien aqui (CHECK), asi la base
--- de datos nunca guarda un perfil fuera de rango aunque alguien inserte a mano.
-
 CREATE TABLE IF NOT EXISTS usuario (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     correo          VARCHAR(120) NOT NULL,
@@ -14,8 +9,6 @@ CREATE TABLE IF NOT EXISTS usuario (
                                              'entrenador', 'administrador_sistema'))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Cada inicio de sesion crea una fila. El navegador guarda el token y la base
--- guarda solo su hash SHA-256. Cerrar sesion llena cerrada_en (HU01 CA5).
 CREATE TABLE IF NOT EXISTS sesion (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT      NOT NULL,
@@ -28,7 +21,6 @@ CREATE TABLE IF NOT EXISTS sesion (
         REFERENCES usuario (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Un perfil por estudiante: la llave primaria es la misma del usuario.
 CREATE TABLE IF NOT EXISTS perfil (
     usuario_id      INT              PRIMARY KEY,
     edad            TINYINT UNSIGNED NOT NULL,
@@ -51,7 +43,6 @@ CREATE TABLE IF NOT EXISTS perfil (
         ('perder_grasa', 'mantener', 'ganar_musculo'))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Metas calculadas a partir del perfil. Depende del perfil: sin perfil no hay metas.
 CREATE TABLE IF NOT EXISTS meta_nutricional (
     usuario_id      INT               PRIMARY KEY,
     bmr_kcal        SMALLINT UNSIGNED NOT NULL,

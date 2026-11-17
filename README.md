@@ -15,8 +15,7 @@ NutriGym/
 ├── basedatos.sql   las 4 tablas (usuario, sesion, perfil, meta_nutricional)
 ├── instalar.py     crea la base y el estudiante de demo (se corre una vez)
 ├── web/            las 4 pantallas + estilos.css + api.js
-├── pruebas/        31 pruebas automáticas de los criterios de aceptación
-└── docs/           casos de prueba, guía de defensa y borrador del Anexo C
+└── pruebas/        31 pruebas automáticas de los criterios de aceptación
 ```
 
 Arquitectura según la restricción 1.4.2 del informe: frontend web, API REST y base relacional.
@@ -53,7 +52,7 @@ Abre http://127.0.0.1:8077. La API se documenta sola en http://127.0.0.1:8077/do
 .venv\Scripts\python -m pytest pruebas -v
 ```
 
-Las pruebas usan la base `nutrigym_test`; nunca tocan la de la demo. Son 9 del cálculo, con valores calculados a mano, y 22 de la API, que cubren cada criterio de aceptación y el DoD del Sprint 01. Ver [docs/casos_de_prueba.md](docs/casos_de_prueba.md).
+Las pruebas usan la base `nutrigym_test`; nunca tocan la de la demo. Son 9 del cálculo, con valores calculados a mano, y 22 de la API, que cubren cada criterio de aceptación y el DoD del Sprint 01.
 
 ## Qué tarea del informe cubre cada archivo
 
@@ -80,4 +79,4 @@ Las respuestas de error siempre tienen la forma `{"mensaje": "...", "campos": {"
 
 ## Uso de IA
 
-Este código se hizo con ayuda de IA. Hay que declararlo en el Anexo C y respaldarlo con capturas en el Anexo D (borrador en [docs/anexo_c_borrador.md](docs/anexo_c_borrador.md)). Antes de la exposición, cada integrante debe leer [docs/defensa.md](docs/defensa.md).
+El uso de IA en este código está declarado en el Anexo C del informe.

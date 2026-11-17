@@ -1,20 +1,15 @@
-"""Preparación de las pruebas.
-
-Las pruebas usan SIEMPRE la base `nutrigym_test`, nunca la de la demo, y cada
-prueba empieza con las tablas vacías.
-"""
 import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-os.environ["DB_NAME"] = "nutrigym_test"  # antes de importar basedatos
+os.environ["DB_NAME"] = "nutrigym_test"
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+import pytest
+from fastapi.testclient import TestClient
 
-import basedatos as bd  # noqa: E402
-from app import app  # noqa: E402
+import basedatos as bd
+from app import app
 
 assert bd.DB_NAME.endswith("_test"), "Las pruebas no deben tocar la base de la demo"
 

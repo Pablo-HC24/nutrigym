@@ -1,7 +1,3 @@
-"""Criterios de aceptación de HU01 y HU02 probados contra la API y MySQL reales.
-
-Cada prueba lleva en su nombre el criterio que comprueba (ver docs/casos_de_prueba.md).
-"""
 from conftest import CONTRASENA, cabecera, iniciar_sesion, registrar
 
 from basedatos import transaccion
@@ -11,8 +7,6 @@ PERFIL_MOCKUP = {
     "nivel_actividad": "moderado", "objetivo": "ganar_musculo",
 }
 
-
-# ---------------- HU01 ----------------
 
 def test_hu01_ca1_registro_valido_y_luego_inicia_sesion(cliente):
     respuesta = registrar(cliente)
@@ -109,8 +103,6 @@ def test_hu01_sesion_vencida_no_sirve(cliente, token):
     assert cliente.get("/api/perfil", headers=cabecera(token)).status_code == 401
 
 
-# ---------------- HU02 ----------------
-
 def test_hu02_ca1_calculo_de_metas_y_persistencia(cliente, token):
     respuesta = cliente.put("/api/perfil", json=PERFIL_MOCKUP, headers=cabecera(token))
     assert respuesta.status_code == 200
@@ -147,7 +139,6 @@ def test_hu02_ca2_opciones_no_validas(cliente, token):
 
 
 def test_hu02_ca2_la_base_tambien_rechaza_fuera_de_rango():
-    # Aunque alguien salte la API, el CHECK de MySQL/MariaDB lo impide.
     import pymysql
     import pytest
     with pytest.raises(pymysql.err.OperationalError):
@@ -164,7 +155,6 @@ def test_hu02_ca3_actualizar_recalcula(cliente, token):
     cambio = {**PERFIL_MOCKUP, "peso_kg": 75, "objetivo": "mantener"}
     respuesta = cliente.put("/api/perfil", json=cambio, headers=cabecera(token))
     metas = respuesta.json()["metas"]
-    # BMR = 750 + 1075 − 105 + 5 = 1725; TDEE = 1725 × 1,55 = 2673,75 → 2674
     assert metas["bmr_kcal"] == 1725
     assert metas["calorias_kcal"] == 2674
     assert metas["proteina_g"] == 135
@@ -187,7 +177,6 @@ def test_dod_un_estudiante_no_ve_el_perfil_de_otro(cliente, token):
     cliente.put("/api/perfil", json=PERFIL_MOCKUP, headers=cabecera(token))
     registrar(cliente, correo="20249999@aloe.ulima.edu.pe")
     otro = iniciar_sesion(cliente, correo="20249999@aloe.ulima.edu.pe").json()["token"]
-    # El otro estudiante solo puede pedir "mi perfil": no existe ruta con id ajeno.
     assert cliente.get("/api/perfil", headers=cabecera(otro)).status_code == 404
     otro_perfil = {**PERFIL_MOCKUP, "peso_kg": 90}
     cliente.put("/api/perfil", json=otro_perfil, headers=cabecera(otro))

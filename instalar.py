@@ -1,16 +1,3 @@
-"""Prepara MySQL/MariaDB (XAMPP) para NutriGym. Se corre una sola vez por computadora.
-
-1. Entra a MySQL como root (en XAMPP root no tiene contraseña; si le pusiste
-   una, defínela en la variable ROOT_PASSWORD).
-2. Crea las bases `nutrigym` (la de la demo) y `nutrigym_test` (la de las pruebas).
-3. Crea el usuario `nutrigym` con una contraseña aleatoria, con permisos solo
-   sobre esas bases, y guarda los datos de conexión en .env.
-4. Crea las tablas de basedatos.sql.
-5. Con --datos-prueba, agrega el estudiante de la demo (datos del mockup del
-   Sprint 01; es una cuenta ficticia solo para la demostración local).
-
-Uso:  .venv\\Scripts\\python instalar.py --datos-prueba
-"""
 import argparse
 import os
 import secrets
@@ -48,7 +35,6 @@ def crear_tablas(cur, base):
 
 
 def cargar_datos_prueba():
-    # Se importa aquí porque basedatos lee .env al importarse y .env recién existe.
     import basedatos as bd
     from app import hashear_contrasena
     from calculo import calcular_metas
@@ -94,9 +80,7 @@ def main():
             cur.execute("CREATE USER IF NOT EXISTS %s@%s IDENTIFIED BY %s",
                         (*usuario, env["DB_PASSWORD"]))
             cur.execute("ALTER USER %s@%s IDENTIFIED BY %s", (*usuario, env["DB_PASSWORD"]))
-            # La app solo lee y escribe filas en la base de la demo...
             cur.execute(f"GRANT SELECT, INSERT, UPDATE, DELETE ON `{base}`.* TO %s@%s", usuario)
-            # ...y las pruebas pueden todo en la suya.
             cur.execute(f"GRANT ALL PRIVILEGES ON `{base_test}`.* TO %s@%s", usuario)
         crear_tablas(cur, base)
         crear_tablas(cur, base_test)

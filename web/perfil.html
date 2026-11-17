@@ -98,7 +98,6 @@
     const aviso = document.getElementById("aviso");
     const boton = document.getElementById("enviar");
 
-    // Convierte un texto a número; si está vacío manda null para que la API lo marque.
     const numero = (texto) => (texto.trim() === "" ? null : Number(texto));
     const elegido = (nombre) => formulario.querySelector(`input[name="${nombre}"]:checked`)?.value ?? null;
 
@@ -113,7 +112,6 @@
         mostrarAviso(aviso, "error", resultado.datos.mensaje);
         return;
       }
-      // HU02 CA3: el perfil existente se precarga para poder actualizarlo.
       const perfil = resultado.datos.perfil;
       formulario.edad.value = perfil.edad;
       formulario.peso_kg.value = perfil.peso_kg;
@@ -141,7 +139,6 @@
       if (manejarSesionVencida(resultado)) return;
 
       if (!resultado.ok) {
-        // HU02 CA2: se señalan los campos a corregir y no se guarda nada.
         mostrarAviso(aviso, "error", resultado.datos.mensaje);
         marcarErroresCampos(formulario, resultado.datos.campos);
         return;

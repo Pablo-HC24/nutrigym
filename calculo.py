@@ -1,15 +1,3 @@
-"""Cálculo de metas nutricionales (HU02, tarea T01.6).
-
-Reglas de negocio del informe (Capítulo 3, HU02):
-- BMR (Mifflin et al., 1990): 10 × peso + 6,25 × estatura − 5 × edad + 5 (hombres)
-  o − 161 (mujeres).
-- TDEE = BMR × factor de actividad.
-- Meta calórica = TDEE × factor del objetivo.
-- Proteína 1,8 g por kg; grasas 25 % de la meta; carbohidratos, lo que resta.
-
-Se calcula con todos los decimales y se redondea solo al final, para que los
-carbohidratos salgan de las calorías exactas y no de valores ya redondeados.
-"""
 from decimal import ROUND_HALF_UP, Decimal
 
 FACTORES_ACTIVIDAD = {
@@ -28,11 +16,6 @@ FACTORES_OBJETIVO = {
 
 
 def redondear(valor):
-    """Redondeo comercial (0,5 sube). `round()` de Python redondea al par.
-
-    Primero se recorta a 6 decimales para que un float como 3070,4999999999995
-    (que en realidad es 1780 × 1,725 = 3070,5) se trate como 3070,5.
-    """
     limpio = Decimal(str(round(valor, 6)))
     return int(limpio.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
@@ -43,14 +26,13 @@ def calcular_bmr(peso_kg, estatura_cm, edad, sexo):
 
 
 def calcular_metas(edad, sexo, peso_kg, estatura_cm, nivel_actividad, objetivo):
-    """Devuelve un diccionario con BMR, TDEE, calorías y gramos de cada macro."""
     bmr = calcular_bmr(peso_kg, estatura_cm, edad, sexo)
     tdee = bmr * FACTORES_ACTIVIDAD[nivel_actividad]
     calorias = tdee * FACTORES_OBJETIVO[objetivo]
 
     proteina_g = 1.8 * peso_kg
-    grasas_g = calorias * 0.25 / 9                           # 9 kcal por gramo de grasa
-    carbohidratos_g = (calorias - proteina_g * 4 - grasas_g * 9) / 4  # 4 kcal por gramo
+    grasas_g = calorias * 0.25 / 9
+    carbohidratos_g = (calorias - proteina_g * 4 - grasas_g * 9) / 4
 
     return {
         "bmr_kcal": redondear(bmr),

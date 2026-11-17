@@ -1,4 +1,3 @@
-/* NutriGym - estilos del Sprint 01 (basados en los mockups de Figma) */
 :root {
   --naranja: #f26a1b;
   --naranja-oscuro: #d9570c;
@@ -28,7 +27,6 @@ body {
   font-size: 15px;
 }
 
-/* ---------- cabecera ---------- */
 .cabecera {
   background: var(--cabecera);
   color: #fff;
@@ -49,7 +47,6 @@ body {
 }
 .cabecera a.activo { font-weight: 600; }
 
-/* ---------- contenedores ---------- */
 .centro { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
 .pagina { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
 .tarjeta {
@@ -60,7 +57,6 @@ body {
 h1 { font-size: 24px; margin: 0 0 4px; }
 .subtitulo { color: var(--texto-suave); margin: 0 0 20px; font-size: 14px; }
 
-/* ---------- formularios ---------- */
 .campo { margin-bottom: 16px; }
 .campo label, .etiqueta { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
 .campo input, .campo select {
@@ -82,7 +78,6 @@ h1 { font-size: 24px; margin: 0 0 4px; }
 .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 520px) { .fila { grid-template-columns: 1fr; } }
 
-/* botones segmentados (sexo, objetivo) */
 .segmentado { display: flex; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; }
 .segmentado label { flex: 1; margin: 0; }
 .segmentado input { position: absolute; opacity: 0; pointer-events: none; }
@@ -107,7 +102,6 @@ h1 { font-size: 24px; margin: 0 0 4px; }
 .enlace-pie { text-align: center; margin-top: 18px; font-size: 14px; color: var(--texto-suave); }
 .enlace-pie a { color: var(--naranja); font-weight: 600; text-decoration: none; }
 
-/* ---------- avisos ---------- */
 .aviso { border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; font-size: 14px; display: none; }
 .aviso.visible { display: block; }
 .aviso.error { background: var(--error-suave); color: var(--error); border: 1px solid #f5c2c0; }
@@ -115,7 +109,6 @@ h1 { font-size: 24px; margin: 0 0 4px; }
 .aviso.info { background: var(--naranja-suave); color: var(--naranja-oscuro); border: 1px solid #fbd3bb; }
 .aviso strong { display: block; }
 
-/* ---------- metas ---------- */
 .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 .tres-columnas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 18px; }
 @media (max-width: 520px) { .tres-columnas { grid-template-columns: 1fr; } }

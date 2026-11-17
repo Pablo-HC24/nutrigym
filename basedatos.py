@@ -1,12 +1,3 @@
-"""Base de datos de NutriGym: configuración, conexión y consultas SQL.
-
-- La configuración sale del archivo .env (lo crea instalar.py), así ninguna
-  contraseña queda escrita en el código.
-- Cada petición abre una conexión y trabaja dentro de una transacción: si algo
-  falla a mitad de camino se hace ROLLBACK y no queda nada a medias.
-- Los valores van siempre como parámetros (%s), nunca pegados al texto del
-  SQL: eso evita la inyección SQL.
-"""
 import os
 from contextlib import contextmanager
 from pathlib import Path
@@ -18,7 +9,6 @@ CARPETA = Path(__file__).resolve().parent
 
 
 def cargar_env() -> None:
-    """Lee .env sin pisar variables que ya estén definidas."""
     archivo = CARPETA / ".env"
     if not archivo.exists():
         return
@@ -39,11 +29,10 @@ DB_NAME = os.getenv("DB_NAME", "nutrigym")
 
 @contextmanager
 def transaccion():
-    """Uso: `with transaccion() as cur: cur.execute(...)`."""
     conexion = pymysql.connect(
         host=DB_HOST, port=DB_PORT, user=DB_USER, password=DB_PASSWORD,
         database=DB_NAME, charset="utf8mb4",
-        cursorclass=pymysql.cursors.DictCursor,  # filas como diccionarios
+        cursorclass=pymysql.cursors.DictCursor,
         autocommit=False,
     )
     try:
@@ -56,8 +45,6 @@ def transaccion():
     finally:
         conexion.close()
 
-
-# ---------- usuario ----------
 
 def buscar_usuario_por_correo(cur, correo):
     cur.execute(
@@ -75,8 +62,6 @@ def crear_usuario(cur, correo, contrasena_hash):
     return cur.lastrowid
 
 
-# ---------- sesión ----------
-
 def crear_sesion(cur, usuario_id, token_hash, horas):
     cur.execute(
         "INSERT INTO sesion (usuario_id, token_hash, expira_en) "
@@ -86,7 +71,6 @@ def crear_sesion(cur, usuario_id, token_hash, horas):
 
 
 def usuario_por_token(cur, token_hash):
-    """Usuario dueño de una sesión abierta y no vencida, o None."""
     cur.execute(
         "SELECT u.id, u.correo, u.rol, s.id AS sesion_id "
         "FROM sesion s JOIN usuario u ON u.id = s.usuario_id "
@@ -100,10 +84,7 @@ def cerrar_sesion(cur, sesion_id):
     cur.execute("UPDATE sesion SET cerrada_en = NOW() WHERE id = %s", (sesion_id,))
 
 
-# ---------- perfil y metas ----------
-
 def obtener_perfil(cur, usuario_id):
-    """Perfil con sus metas, o None si el estudiante aún no lo configura."""
     cur.execute(
         "SELECT p.edad, p.sexo, p.peso_kg, p.estatura_cm, p.nivel_actividad, "
         "       p.objetivo, m.bmr_kcal, m.tdee_kcal, m.calorias_kcal, "
@@ -116,7 +97,6 @@ def obtener_perfil(cur, usuario_id):
 
 
 def guardar_perfil(cur, usuario_id, p):
-    """Inserta el perfil o, si ya existe, lo actualiza (HU02 CA3)."""
     cur.execute(
         "INSERT INTO perfil (usuario_id, edad, sexo, peso_kg, estatura_cm, "
         "                    nivel_actividad, objetivo) "

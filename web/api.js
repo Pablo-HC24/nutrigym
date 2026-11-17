@@ -1,7 +1,3 @@
-// Cliente de la API REST de NutriGym. Lo usan todas las pantallas.
-// El token de sesión se guarda en el navegador (localStorage) y viaja en la
-// cabecera Authorization de cada petición protegida.
-
 const Sesion = {
   token: () => localStorage.getItem("nutrigym_token"),
   guardar: (token) => localStorage.setItem("nutrigym_token", token),
@@ -24,7 +20,6 @@ async function pedirApi(metodo, ruta, cuerpo) {
   return { ok: respuesta.ok, estado: respuesta.status, datos };
 }
 
-// Pantallas privadas: sin token se vuelve al inicio de sesión.
 function exigirSesion() {
   if (!Sesion.token()) {
     window.location.replace("index.html");
@@ -33,7 +28,6 @@ function exigirSesion() {
   return true;
 }
 
-// Si la API dice 401 (sesión cerrada o vencida), se limpia y se vuelve al login.
 function manejarSesionVencida(resultado) {
   if (resultado.estado === 401) {
     Sesion.borrar();
@@ -49,8 +43,6 @@ async function cerrarSesion() {
   window.location.replace("index.html?salio=1");
 }
 
-// ---------- ayudas para mostrar mensajes ----------
-
 function mostrarAviso(elemento, tipo, mensaje) {
   elemento.className = `aviso ${tipo} visible`;
   elemento.textContent = mensaje;
@@ -65,7 +57,6 @@ function limpiarErroresCampos(formulario) {
   formulario.querySelectorAll(".campo.invalido").forEach((c) => c.classList.remove("invalido"));
 }
 
-// `campos` viene de la API: { nombre_del_campo: "mensaje" }
 function marcarErroresCampos(formulario, campos) {
   for (const [nombre, mensaje] of Object.entries(campos || {})) {
     const campo = formulario.querySelector(`[data-campo="${nombre}"]`);

@@ -1,15 +1,3 @@
-"""API REST de NutriGym - Sprint 01 (HU01 y HU02).
-
-Rutas:
-    POST /api/auth/registro   crear cuenta                       (HU01 CA1, CA2, CA4)
-    POST /api/auth/login      iniciar sesión, devuelve un token  (HU01 CA1, CA3)
-    POST /api/auth/logout     cerrar sesión                      (HU01 CA5)
-    GET  /api/perfil          ver mi perfil y mis metas          (HU02)
-    PUT  /api/perfil          guardar perfil y recalcular metas  (HU02 CA1, CA2, CA3)
-
-Las pantallas (carpeta web/) se sirven desde la misma aplicación en "/".
-Ejecutar:  python -m uvicorn app:app --port 8077
-"""
 import hashlib
 import hmac
 import logging
@@ -38,10 +26,6 @@ log = logging.getLogger("nutrigym")
 app = FastAPI(title="NutriGym API", version="0.1.0 (Sprint 01)")
 
 
-# =====================================================================
-# 1. Datos que recibe la API (validación con Pydantic)
-# =====================================================================
-
 class RegistroEntrada(BaseModel):
     correo: str = Field(min_length=3, max_length=120)
     contrasena: str = Field(min_length=8, max_length=128)
@@ -64,11 +48,9 @@ class PerfilEntrada(BaseModel):
     @field_validator("peso_kg", "estatura_cm")
     @classmethod
     def un_decimal(cls, valor):
-        # La base guarda un decimal; se calcula con el mismo valor que se guarda.
         return round(valor, 1)
 
 
-# Mensaje que ve el estudiante cuando un campo no pasa la validación (HU02 CA2).
 MENSAJES_CAMPO = {
     "correo": "Ingresa tu correo institucional.",
     "contrasena": "La contraseña debe tener entre 8 y 128 caracteres.",
@@ -82,12 +64,6 @@ MENSAJES_CAMPO = {
 }
 
 
-# =====================================================================
-# 2. Contraseñas y tokens
-#    - Contraseña: scrypt (hash lento) con sal aleatoria; nunca se guarda tal cual.
-#    - Token: texto aleatorio para el navegador; la base guarda solo su SHA-256.
-# =====================================================================
-
 def hashear_contrasena(contrasena):
     sal = secrets.token_bytes(16)
     clave = hashlib.scrypt(contrasena.encode(), salt=sal, n=2**14, r=8, p=1)
@@ -100,17 +76,12 @@ def verificar_contrasena(contrasena, guardado):
     except ValueError:
         return False
     clave = hashlib.scrypt(contrasena.encode(), salt=bytes.fromhex(sal_hex), n=2**14, r=8, p=1)
-    return hmac.compare_digest(clave.hex(), clave_hex)  # compara en tiempo constante
+    return hmac.compare_digest(clave.hex(), clave_hex)
 
 
 def hash_token(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
-
-# =====================================================================
-# 3. Errores con mensajes comprensibles (DoD: 400, 401, 403, 404, 409, 500)
-#    Todas las respuestas de error tienen la forma {"mensaje": ..., "campos": {...}}
-# =====================================================================
 
 class ErrorNegocio(Exception):
     def __init__(self, estado, mensaje, campos=None):
@@ -130,7 +101,6 @@ async def _error_negocio(_request: Request, error: ErrorNegocio):
 
 @app.exception_handler(RequestValidationError)
 async def _error_validacion(_request: Request, error: RequestValidationError):
-    # FastAPI respondería 422 en inglés; se responde 400 indicando cada campo.
     campos = {}
     for detalle in error.errors():
         campo = str(detalle.get("loc", ("?",))[-1])
@@ -150,12 +120,7 @@ async def _error_inesperado(_request: Request, error: Exception):
     return respuesta_error(500, "Ocurrió un error inesperado. Intenta de nuevo.")
 
 
-# =====================================================================
-# 4. Autenticación (middleware de la tarea T01.4)
-# =====================================================================
-
 def usuario_actual(authorization: str | None = Header(default=None)):
-    """Lee 'Authorization: Bearer <token>' y devuelve el usuario de esa sesión."""
     if not authorization or not authorization.startswith("Bearer "):
         raise ErrorNegocio(401, "Inicia sesión para continuar.")
     token = authorization.removeprefix("Bearer ").strip()
@@ -172,31 +137,26 @@ def estudiante_actual(usuario: dict = Depends(usuario_actual)):
     return usuario
 
 
-# =====================================================================
-# 5. HU01: cuenta y sesión
-# =====================================================================
-
 @app.post("/api/auth/registro", status_code=201)
 def registrar(datos: RegistroEntrada):
     correo = datos.correo.strip().lower()
     coincidencia = PATRON_CORREO.match(correo)
     if not coincidencia:
         raise ErrorNegocio(400, "El correo no es válido.", {"correo": "Escribe un correo válido."})
-    if coincidencia.group(1) != DOMINIO_INSTITUCIONAL:  # CA4
+    if coincidencia.group(1) != DOMINIO_INSTITUCIONAL:
         mensaje = f"Usa tu correo institucional (@{DOMINIO_INSTITUCIONAL})."
         raise ErrorNegocio(400, mensaje, {"correo": mensaje})
     if datos.contrasena != datos.confirmacion:
         raise ErrorNegocio(400, "Las contraseñas no coinciden.",
                            {"confirmacion": "Las contraseñas no coinciden."})
 
-    duplicado = "Este correo ya está registrado. Inicia sesión."  # CA2
+    duplicado = "Este correo ya está registrado. Inicia sesión."
     try:
         with bd.transaccion() as cur:
             if bd.buscar_usuario_por_correo(cur, correo):
                 raise ErrorNegocio(409, duplicado, {"correo": duplicado})
             usuario_id = bd.crear_usuario(cur, correo, hashear_contrasena(datos.contrasena))
     except pymysql.err.IntegrityError as error:
-        # Dos registros al mismo tiempo con el mismo correo: gana la restricción UNIQUE.
         if error.args and error.args[0] == ERROR_DUPLICADO_MYSQL:
             raise ErrorNegocio(409, duplicado, {"correo": duplicado})
         raise
@@ -209,8 +169,6 @@ def iniciar_sesion(datos: LoginEntrada):
     correo = datos.correo.strip().lower()
     with bd.transaccion() as cur:
         usuario = bd.buscar_usuario_por_correo(cur, correo)
-        # CA3: mismo mensaje si el correo no existe o la contraseña falla,
-        # así no se revela qué correos están registrados.
         if usuario is None or not verificar_contrasena(datos.contrasena, usuario["contrasena_hash"]):
             raise ErrorNegocio(401, "Correo o contraseña incorrectos.")
         token = secrets.token_urlsafe(32)
@@ -224,15 +182,11 @@ def iniciar_sesion(datos: LoginEntrada):
 
 
 @app.post("/api/auth/logout")
-def cerrar_sesion(usuario: dict = Depends(usuario_actual)):  # CA5
+def cerrar_sesion(usuario: dict = Depends(usuario_actual)):
     with bd.transaccion() as cur:
         bd.cerrar_sesion(cur, usuario["sesion_id"])
     return {"mensaje": "Sesión cerrada."}
 
-
-# =====================================================================
-# 6. HU02: perfil y metas
-# =====================================================================
 
 def separar_perfil_y_metas(fila):
     perfil = {
@@ -250,7 +204,6 @@ def separar_perfil_y_metas(fila):
 
 @app.get("/api/perfil")
 def ver_perfil(usuario: dict = Depends(estudiante_actual)):
-    # El id sale del token, no de la URL: un estudiante no puede pedir el perfil de otro.
     with bd.transaccion() as cur:
         fila = bd.obtener_perfil(cur, usuario["id"])
     if fila is None:
@@ -261,8 +214,8 @@ def ver_perfil(usuario: dict = Depends(estudiante_actual)):
 @app.put("/api/perfil")
 def guardar_perfil(datos: PerfilEntrada, usuario: dict = Depends(estudiante_actual)):
     perfil = datos.model_dump()
-    metas = calcular_metas(**perfil)  # CA1 y CA3: se recalcula cada vez que se guarda
-    with bd.transaccion() as cur:     # perfil y metas se guardan juntos o no se guarda nada
+    metas = calcular_metas(**perfil)
+    with bd.transaccion() as cur:
         bd.guardar_perfil(cur, usuario["id"], perfil)
         bd.guardar_metas(cur, usuario["id"], metas)
         fila = bd.obtener_perfil(cur, usuario["id"])
@@ -270,9 +223,5 @@ def guardar_perfil(datos: PerfilEntrada, usuario: dict = Depends(estudiante_actu
     respuesta["mensaje"] = "Perfil guardado. Tus metas se actualizaron."
     return respuesta
 
-
-# =====================================================================
-# 7. Pantallas
-# =====================================================================
 
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "web", html=True), name="web")
