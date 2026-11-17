@@ -1,6 +1,6 @@
 # Guía para defender el código del Sprint 01
 
-El enunciado dice que el docente puede preguntar por la arquitectura, los métodos o la lógica del código generado con IA. Si alguien no sabe explicar el código, la implementación pierde validez (hasta −4). Esta guía sirve para que **cada integrante** pueda responder. Lean el código junto con ella; son unas 1100 líneas entre Python, SQL, HTML y JavaScript.
+El enunciado dice que el docente puede preguntar por la arquitectura, los métodos o la lógica del código generado con IA. Si alguien no sabe explicar el código, la implementación pierde validez (hasta −4). Esta guía sirve para que **cada integrante** pueda responder. Lean el código junto con ella; el backend son 3 archivos de Python (`app.py`, `basedatos.py` y `calculo.py`) más `basedatos.sql`.
 
 ## 1. Arquitectura en una frase
 
@@ -8,16 +8,16 @@ Cliente-servidor desacoplado: el navegador muestra páginas HTML que llaman con 
 
 Corresponde a los diagramas de componentes y de despliegue del capítulo 5:
 
-- **Frontend web**: carpeta `frontend/`.
-- **API REST**: `backend/main.py`.
-- **Acceso y permisos**: `seguridad.py` y la función `usuario_actual`.
+- **Frontend web**: carpeta `web/`.
+- **API REST**: `app.py`.
+- **Acceso y permisos**: secciones 2 y 4 de `app.py` (contraseñas, tokens y la función `usuario_actual`).
 - **Perfil y metas**: `calculo.py`.
-- **Persistencia relacional**: `repositorio.py` y `db.py`.
+- **Persistencia relacional**: `basedatos.py` y `basedatos.sql`.
 
 ## 2. Recorrido de una petición: guardar el perfil
 
 1. `perfil.html` arma un JSON con los 6 campos y hace `PUT /api/perfil` con la cabecera `Authorization: Bearer <token>`.
-2. FastAPI valida el JSON con `PerfilEntrada` (`esquemas.py`): tipos, rangos y opciones. Si algo falla, el manejador `_error_validacion` responde **400** con `{"campos": {...}}` y la pantalla marca esos campos en rojo (HU02 CA2).
+2. FastAPI valida el JSON con `PerfilEntrada` (sección 1 de `app.py`): tipos, rangos y opciones. Si algo falla, el manejador `_error_validacion` responde **400** con `{"campos": {...}}` y la pantalla marca esos campos en rojo (HU02 CA2).
 3. La dependencia `estudiante_actual` → `usuario_actual` calcula el SHA-256 del token y lo busca en la tabla `sesion` (abierta y no vencida). Si no está → **401**. Si el rol no es estudiante → **403**.
 4. `calcular_metas` (`calculo.py`) aplica Mifflin-St Jeor, el factor de actividad y el del objetivo, y reparte los macronutrientes.
 5. En **una sola transacción** se guardan el perfil y las metas (`INSERT … ON DUPLICATE KEY UPDATE`). Si falla la segunda parte, el `ROLLBACK` deshace también la primera.
@@ -47,7 +47,7 @@ Para no revelar qué correos están registrados (enumeración de usuarios).
 La ruta es `/api/perfil`, sin id. El id del usuario se saca del token en el servidor, así que no hay forma de pedir un perfil ajeno.
 
 **¿Dónde se validan los rangos?**
-En dos lugares: en la API (Pydantic, con mensaje por campo) y en la base de datos (`CHECK` en `schema.sql`). Aunque alguien inserte directo en MySQL, la base rechaza una edad de 200.
+En dos lugares: en la API (Pydantic, con mensaje por campo) y en la base de datos (`CHECK` en `basedatos.sql`). Aunque alguien inserte directo en MySQL, la base rechaza una edad de 200.
 
 **¿Por qué los carbohidratos se calculan con decimales y no con lo redondeado?**
 Se redondea solo al final. Si se restaran valores ya redondeados, en el ejemplo del mockup saldrían 408 g en vez de 407 g. Además se usa redondeo comercial (0,5 sube) porque `round()` de Python redondea al par: `round(2564.5)` da 2564.
@@ -59,7 +59,7 @@ No dentro de los rangos permitidos. La meta mínima es 0,8 × 1,2 × BMR, y el 7
 Con `pytest` contra una base aparte (`nutrigym_test`), usando el cliente de pruebas de FastAPI. Cada criterio tiene al menos un caso (`docs/casos_de_prueba.md`).
 
 **¿Qué es una transacción y dónde la usan?**
-Un grupo de operaciones que se confirma completo (`COMMIT`) o se deshace completo (`ROLLBACK`). Está en `db.transaccion()` y se usa en cada ruta.
+Un grupo de operaciones que se confirma completo (`COMMIT`) o se deshace completo (`ROLLBACK`). Está en `transaccion()` de `basedatos.py` y se usa en cada ruta.
 
 ## 4. Tablas (para el diagrama de base de datos)
 

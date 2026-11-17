@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Iniciar sesión · NutriGym</title>
-  <link rel="stylesheet" href="css/estilos.css">
+  <title>Crear cuenta · NutriGym</title>
+  <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
   <main class="centro">
     <section class="tarjeta">
       <div class="marca" style="margin-bottom:18px"><span class="logo">N</span>NutriGym</div>
-      <h1>Inicia sesión</h1>
-      <p class="subtitulo">Entra con tu correo institucional.</p>
+      <h1>Crea tu cuenta</h1>
+      <p class="subtitulo">Usa tu correo institucional para registrarte.</p>
 
       <div id="aviso" class="aviso" role="alert"></div>
 
@@ -24,27 +24,27 @@
         </div>
         <div class="campo" data-campo="contrasena">
           <label for="contrasena">Contraseña</label>
-          <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+          <input id="contrasena" name="contrasena" type="password" autocomplete="new-password" required>
+          <div class="ayuda">Mínimo 8 caracteres.</div>
           <div class="error-campo"></div>
         </div>
-        <button class="boton" type="submit" id="enviar">Iniciar sesión</button>
+        <div class="campo" data-campo="confirmacion">
+          <label for="confirmacion">Confirmar contraseña</label>
+          <input id="confirmacion" name="confirmacion" type="password" autocomplete="new-password" required>
+          <div class="error-campo"></div>
+        </div>
+        <button class="boton" type="submit" id="enviar">Crear cuenta</button>
       </form>
 
-      <p class="enlace-pie">¿No tienes cuenta?<br><a href="registro.html">Crea tu cuenta</a></p>
+      <p class="enlace-pie">¿Ya tienes cuenta? <a href="index.html">Inicia sesión</a></p>
     </section>
   </main>
 
-  <script src="js/api.js"></script>
+  <script src="api.js"></script>
   <script>
     const formulario = document.getElementById("formulario");
     const aviso = document.getElementById("aviso");
     const boton = document.getElementById("enviar");
-    const parametros = new URLSearchParams(location.search);
-
-    if (parametros.get("correo")) formulario.correo.value = parametros.get("correo");
-    if (parametros.has("creada")) mostrarAviso(aviso, "exito", "Cuenta creada. Ya puedes iniciar sesión.");
-    if (parametros.has("salio")) mostrarAviso(aviso, "info", "Cerraste sesión.");
-    if (parametros.has("vencida")) mostrarAviso(aviso, "info", "Tu sesión se cerró. Vuelve a iniciar sesión.");
 
     formulario.addEventListener("submit", async (evento) => {
       evento.preventDefault();
@@ -52,21 +52,20 @@
       limpiarErroresCampos(formulario);
       boton.disabled = true;
 
-      const resultado = await pedirApi("POST", "/api/auth/login", {
+      const resultado = await pedirApi("POST", "/api/auth/registro", {
         correo: formulario.correo.value,
         contrasena: formulario.contrasena.value,
+        confirmacion: formulario.confirmacion.value,
       });
       boton.disabled = false;
 
       if (!resultado.ok) {
         mostrarAviso(aviso, "error", resultado.datos.mensaje);
         marcarErroresCampos(formulario, resultado.datos.campos);
-        formulario.contrasena.value = "";
         return;
       }
-      Sesion.guardar(resultado.datos.token);
-      // Si ya configuró su perfil va directo a sus metas.
-      location.href = resultado.datos.tiene_perfil ? "metas.html" : "perfil.html";
+      const correo = encodeURIComponent(resultado.datos.usuario.correo);
+      location.href = `index.html?creada=1&correo=${correo}`;
     });
   </script>
 </body>

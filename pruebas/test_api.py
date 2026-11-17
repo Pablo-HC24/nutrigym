@@ -4,7 +4,7 @@ Cada prueba lleva en su nombre el criterio que comprueba (ver docs/casos_de_prue
 """
 from conftest import CONTRASENA, cabecera, iniciar_sesion, registrar
 
-from backend.db import transaccion
+from basedatos import transaccion
 
 PERFIL_MOCKUP = {
     "edad": 21, "sexo": "M", "peso_kg": 68, "estatura_cm": 172,

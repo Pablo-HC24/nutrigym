@@ -5,7 +5,7 @@ comprueba que el servicio da exactamente lo mismo.
 """
 import pytest
 
-from backend.calculo import calcular_bmr, calcular_metas, redondear
+from calculo import calcular_bmr, calcular_metas, redondear
 
 
 def test_mockup_sprint01_hombre_moderado_ganar_musculo():
@@ -16,7 +16,7 @@ def test_mockup_sprint01_hombre_moderado_ganar_musculo():
     # Grasas = 2821,78 × 0,25 / 9 = 78,38 → 78
     # Carbohidratos = (2821,78 − 122,4·4 − 78,38·9) / 4 = 406,67 → 407
     metas = calcular_metas(21, "M", 68, 172, "moderado", "ganar_musculo")
-    assert metas.como_dict() == {
+    assert metas == {
         "bmr_kcal": 1655, "tdee_kcal": 2565, "calorias_kcal": 2822,
         "proteina_g": 122, "carbohidratos_g": 407, "grasas_g": 78,
     }
@@ -29,7 +29,7 @@ def test_mujer_sedentaria_perder_grasa():
     # Proteína = 108 g; grasas = 1261,44 × 0,25 / 9 = 35,04 → 35
     # Carbohidratos = (1261,44 − 432 − 315,36) / 4 = 128,52 → 129
     metas = calcular_metas(25, "F", 60, 160, "sedentario", "perder_grasa")
-    assert metas.como_dict() == {
+    assert metas == {
         "bmr_kcal": 1314, "tdee_kcal": 1577, "calorias_kcal": 1261,
         "proteina_g": 108, "carbohidratos_g": 129, "grasas_g": 35,
     }
@@ -40,11 +40,11 @@ def test_mantener_usa_el_tdee_como_meta():
     # BMR = 800 + 1125 − 150 + 5 = 1780; TDEE = 1780 × 1,725 = 3070,5 → 3071
     # Proteína 144 g; grasas 3070,5 × 0,25 / 9 = 85,29 → 85
     # Carbohidratos = (3070,5 − 576 − 767,625) / 4 = 431,72 → 432
-    assert metas.como_dict() == {
+    assert metas == {
         "bmr_kcal": 1780, "tdee_kcal": 3071, "calorias_kcal": 3071,
         "proteina_g": 144, "carbohidratos_g": 432, "grasas_g": 85,
     }
-    assert metas.calorias_kcal == metas.tdee_kcal
+    assert metas["calorias_kcal"] == metas["tdee_kcal"]
 
 
 @pytest.mark.parametrize("sexo, esperado", [("M", 1655), ("F", 1489)])
@@ -67,4 +67,4 @@ def test_carbohidratos_nunca_negativos_en_los_extremos(edad, sexo, peso, estatur
     for actividad in ("sedentario", "muy_intenso"):
         for objetivo in ("perder_grasa", "ganar_musculo"):
             metas = calcular_metas(edad, sexo, peso, estatura, actividad, objetivo)
-            assert metas.carbohidratos_g > 0
+            assert metas["carbohidratos_g"] > 0
